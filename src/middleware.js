@@ -10,7 +10,7 @@ const isClientProtectedPath = (pathname) =>
   pathname.startsWith("/favorites");
 
 const isProfessionalProtectedPath = (pathname) => pathname.startsWith("/pro/") || pathname === "/pro";
-const isSalonAdminProtectedPath = (pathname) => pathname.startsWith("/salon/") || pathname === "/salon";
+const isAdminProtectedPath = (pathname) => pathname.startsWith("/admin/") || pathname === "/admin";
 
 const redirectToLogin = (req) => {
   const callbackUrl = `${req.nextUrl.pathname}${req.nextUrl.search}`;
@@ -25,7 +25,7 @@ export async function middleware(req) {
 
   const token = await getToken({
     req,
-    secret: process.env.NEXTAUTH_SECRET || "tzeyni-mock-secret-key-for-development",
+    secret: process.env.NEXTAUTH_SECRET,
   });
 
   if (!token) {
@@ -36,8 +36,8 @@ export async function middleware(req) {
     return token.role === "professional" ? NextResponse.next() : redirectToLogin(req);
   }
 
-  if (isSalonAdminProtectedPath(pathname)) {
-    return token.role === "salon_admin" ? NextResponse.next() : redirectToLogin(req);
+  if (isAdminProtectedPath(pathname)) {
+    return token.role === "admin" ? NextResponse.next() : redirectToLogin(req);
   }
 
   if (isClientProtectedPath(pathname)) {
@@ -56,6 +56,6 @@ export const config = {
     "/checkout/:path*",
     "/favorites/:path*",
     "/pro/:path*",
-    "/salon/:path*",
+    "/admin/:path*",
   ],
 };

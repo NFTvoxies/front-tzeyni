@@ -44,6 +44,8 @@ const Login = () => {
   const searchParams = useSearchParams();
   const initialRole = searchParams.get("role") === "professional" ? "professional" : "client";
 
+  const isRegistered = searchParams.get("registered") === "true";
+
   const [role, setRole] = useState(initialRole);
   const [isPasswordShown, setIsPasswordShown] = useState(false);
   const [error, setError] = useState("");
@@ -95,7 +97,6 @@ const Login = () => {
         setError(result.error);
         setIsLoading(false);
       } else if (result.ok) {
-        // Keep spinner on while redirecting
         router.push(config.dashboardRedirect);
       }
     } catch (err) {
@@ -224,6 +225,14 @@ const Login = () => {
             </CardHeader>
 
             <CardContent>
+              {/* Registration success */}
+              {isRegistered && (
+                <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-3 mb-5 rounded text-sm flex items-center gap-2">
+                  <Icon icon="solar:check-circle-bold" className="w-4 h-4 flex-shrink-0" />
+                  <p>Compte créé avec succès ! Connectez-vous pour continuer.</p>
+                </div>
+              )}
+
               {/* Error */}
               <AnimatePresence>
                 {error && (

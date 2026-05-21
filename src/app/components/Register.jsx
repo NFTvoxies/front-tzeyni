@@ -8,8 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Controller, useForm } from 'react-hook-form';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { Icon } from '@iconify/react';
-import toast from 'react-hot-toast';
-import { mockRegister } from '@/lib/mockApi';
+import { registerUser } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -97,6 +96,9 @@ const Register = () => {
     }
   };
 
+  const BACKEND_ROLE = { client: 'client', professional: 'professional' };
+  const SEX_MAP = { Homme: 'man', Femme: 'women' };
+
   const onSubmit = async (data) => {
     if (data.password !== data.confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
@@ -107,24 +109,23 @@ const Register = () => {
     setIsSubmitting(true);
 
     try {
-      const result = await mockRegister({
-        full_name: data.full_name,
-        gender: data.gender,
-        email: data.email,
-        phone: data.phone,
-        city: data.city,
-        addresse: data.addresse,
-        password: data.password,
-      }, role);
+      const nameParts = data.full_name.trim().split(/\s+/);
+      const firstName = nameParts[0];
+      const lastName = nameParts.slice(1).join(' ') || nameParts[0];
 
-      if (result.status) {
-        toast.success('Inscription réussie ! Veuillez vérifier votre email.');
-        router.push(`${config.otpRedirect}?email=${encodeURIComponent(data.email)}`);
-      } else {
-        setError(result.message || "L'inscription a échoué");
-      }
+      await registerUser({
+        email: data.email,
+        password: data.password,
+        passwordConfirmation: data.confirmPassword,
+        firstName,
+        lastName,
+        sex: SEX_MAP[data.gender] || 'man',
+        number: data.phone,
+      }, BACKEND_ROLE[role]);
+
+      router.push(`/auth/login?registered=true&role=${role}`);
     } catch (err) {
-      setError(err.response?.data?.message || "Une erreur est survenue lors de l'inscription");
+      setError(err.message || "Une erreur est survenue lors de l'inscription");
     } finally {
       setIsSubmitting(false);
     }

@@ -1,87 +1,89 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { mockLogin } from "@/lib/mockApi";
-// This is a Next.js API route for authentication using NextAuth with a custom credentials provider.
+import { loginUser } from "@/lib/api";
+
+const BACKEND_TO_FRONTEND_ROLE = {
+  client: "client",
+  super_manager: "professional",
+  manager: "professional",
+  admin: "admin",
+};
+
+const WRONG_ROLE_MESSAGE = {
+  client: "Ce compte est professionnel. Utilisez l'onglet Professionnel.",
+  professional: "Ce compte est client. Utilisez l'onglet Client.",
+};
 
 const handler = NextAuth({
   providers: [
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email", placeholder: "email@example.com" },
+        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
         role: { label: "Role", type: "text" },
       },
       async authorize(credentials) {
         try {
-          // Use mock API for authentication
-          const result = await mockLogin(
-            credentials.email,
-            credentials.password,
-            credentials.role || 'client'
-          );
+          const { token, user } = await loginUser(credentials.email, credentials.password);
 
-          console.log('Login result:', result); // Debug log
+          const backendRoleName = user.role?.name;
+          const frontendRole = BACKEND_TO_FRONTEND_ROLE[backendRoleName];
+          const selectedRole = credentials.role || "client";
 
-          if (result && result.status) {
-            const user = {
-              id: result.id || result.user?.id || "default-id",
-              token: result.token,
-              email: credentials.email,
-              name: result.user?.full_name || credentials.email,
-              role: result.role || result.user?.role,
-              avatar: result.user?.avatar,
-            };
-            console.log('Returning user:', user); // Debug log
-            return user;
-          } else {
-            throw new Error(result.message || 'Login failed');
+          if (frontendRole !== selectedRole) {
+            throw new Error(WRONG_ROLE_MESSAGE[selectedRole] ?? "Rôle incorrect.");
           }
+
+          return {
+            id: String(user.id),
+            token,
+            email: user.email,
+            name: `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || user.email,
+            role: frontendRole,
+            proAccountId: user.role?.pro_account_id ?? null,
+          };
         } catch (error) {
-          console.error('Login error:', error);
-          throw new Error(error.response?.data?.message || error.message || 'Login failed');
+          throw new Error(error.message || "Login failed");
         }
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger }) {
-      // On initial sign in, user object is available
+    async jwt({ token, user, trigger, session }) {
       if (user) {
-        console.log('JWT callback - user:', user); // Debug log
         token.id = user.id;
         token.accessToken = user.token;
         token.role = user.role;
         token.name = user.name;
-        token.avatar = user.avatar;
         token.email = user.email;
+        token.proAccountId = user.proAccountId;
       }
-      console.log('JWT callback - token role:', token.role); // Debug log
+      if (trigger === "update" && session?.proAccountId !== undefined) {
+        token.proAccountId = session.proAccountId;
+      }
       return token;
     },
     async session({ session, token }) {
-      console.log('Session callback - token:', token); // Debug log
       if (token) {
         session.user.id = token.id;
         session.user.accessToken = token.accessToken;
         session.user.role = token.role;
         session.user.name = token.name;
-        session.user.avatar = token.avatar;
         session.user.email = token.email;
+        session.user.proAccountId = token.proAccountId;
       }
-      console.log('Session callback - session.user.role:', session.user.role); // Debug log
       return session;
     },
   },
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
   pages: {
     signIn: "/auth/login",
   },
-  secret: process.env.NEXTAUTH_SECRET || "tzeyni-mock-secret-key-for-development",
-  debug: process.env.NODE_ENV === 'development',
+  secret: process.env.NEXTAUTH_SECRET,
 });
 
 export { handler as GET, handler as POST };
