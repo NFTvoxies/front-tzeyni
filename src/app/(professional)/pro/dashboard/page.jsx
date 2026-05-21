@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { mockBookings, mockReviews, mockServices } from "@/lib/mockData";
+
 
 // Stats Card Component
 const StatsCard = ({ icon, label, value, trend, iconBg, iconColor }) => (
@@ -81,7 +82,7 @@ const QuickActionPro = ({ icon, label, href, badge }) => (
 );
 
 export default function ProDashboard() {
-    const { data: session } = useSession();
+    const { data: session, status } = useSession();
     const [todayBookings, setTodayBookings] = useState([]);
     const [pendingBookings, setPendingBookings] = useState([]);
     const [recentReviews, setRecentReviews] = useState([]);
@@ -118,6 +119,42 @@ export default function ProDashboard() {
     };
 
     const visiblePendingBookings = pendingBookings.filter(b => !declinedIds.has(b.id));
+
+    if (status === "loading") {
+        return (
+            <main className="min-h-screen flex items-center justify-center bg-[--background]">
+                <Icon icon="svg-spinners:ring-resize" className="w-8 h-8 text-[#C6934F]" />
+            </main>
+        );
+    }
+
+    if (!session?.user?.proAccountId) {
+        return (
+            <main className="min-h-screen bg-[--background] flex items-center justify-center px-4">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-center max-w-md"
+                >
+                    <div className="w-24 h-24 rounded-2xl bg-[#FFF4E6] flex items-center justify-center mx-auto mb-6">
+                        <Icon icon="solar:store-2-bold-duotone" className="w-12 h-12 text-[#C6934F]" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+                        Configurez votre salon
+                    </h2>
+                    <p className="text-neutral-500 mb-8">
+                        Créez votre profil professionnel pour commencer à recevoir des réservations et gérer votre activité.
+                    </p>
+                    <Link href="/pro/onboarding">
+                        <Button className="bg-[#C6934F] hover:bg-[#B8854A] text-white px-8 h-11 text-base">
+                            Créer mon salon
+                        </Button>
+                    </Link>
+                </motion.div>
+            </main>
+        );
+    }
+
     return (
         <main className="min-h-screen bg-[--background] pt-24 pb-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
