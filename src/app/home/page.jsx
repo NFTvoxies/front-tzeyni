@@ -2,10 +2,10 @@ import Hero from "../components/Hero";
 import Features from "../components/Features";
 import Stylists from "../components/Stylists";
 import Testimonial from "../components/Testimonial";
-import Newsletter from "../components/Newsletter";
 import Footer from "../components/Footer";
 import IconSection from "../components/IconSection";
 import Navbar from "../components/Navbar";
+import CTA from "../components/CTA";
 
 export const metadata = {
   title: 'TZEYNI | Accueil',
@@ -21,7 +21,7 @@ export default function Home() {
       <Features />
       <Stylists />
       <Testimonial />
-      <Newsletter />
+      <CTA />
       <Footer />
     </>
   );

@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mockProfessionals, mockCategories, moroccanCities } from '@/lib/mockData';
+import RadiusSetup from '@/components/location/RadiusSetup';
 
 // Stat Card Component
 const StatCard = ({ value, label, icon, iconBg, iconColor }) => (
@@ -59,7 +60,9 @@ export default function ProProfile() {
         specialties: [],
         servicesAtHome: true,
         travelRadius: 15,
-        priceRange: ''
+        priceRange: '',
+        lat: null,
+        lng: null
     });
 
     useEffect(() => {
@@ -78,7 +81,9 @@ export default function ProProfile() {
                 specialties: mockPro.specialties || [],
                 servicesAtHome: mockPro.servicesAtHome ?? true,
                 travelRadius: mockPro.travelRadius || 15,
-                priceRange: mockPro.priceRange || ''
+                priceRange: mockPro.priceRange || '',
+                lat: mockPro.lat ?? null,
+                lng: mockPro.lng ?? null
             });
         }
     }, []);
@@ -126,6 +131,7 @@ export default function ProProfile() {
         { id: 'profile', label: 'Informations', icon: 'solar:user-linear' },
         { id: 'services', label: 'Services', icon: 'solar:clipboard-list-linear' },
         { id: 'gallery', label: 'Portfolio', icon: 'solar:gallery-linear' },
+        { id: 'location', label: 'Zone & Adresse', icon: 'solar:map-point-bold-duotone' },
         { id: 'availability', label: 'Disponibilité', icon: 'solar:calendar-linear' }
     ];
 
@@ -495,6 +501,34 @@ export default function ProProfile() {
                                 <p className="text-neutral-500">
                                     Gérez les services que vous proposez à vos clients.
                                 </p>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {activeTab === 'location' && (
+                        <Card className="border-neutral-100">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-neutral-900">
+                                    <Icon icon="solar:map-point-bold-duotone" className="w-5 h-5 text-[#C6934F]" />
+                                    Zone de déplacement
+                                </CardTitle>
+                                <p className="text-sm text-neutral-500 mt-1">
+                                    Définissez votre adresse principale et votre rayon de déplacement.
+                                    Les clientes dans cette zone vous verront dans leurs recherches.
+                                </p>
+                            </CardHeader>
+                            <CardContent>
+                                <RadiusSetup
+                                    initialAddress={profile.addresse}
+                                    initialLat={profile.lat ?? null}
+                                    initialLng={profile.lng ?? null}
+                                    initialRadius={profile.travelRadius ?? 15}
+                                    disabled={!isEditing}
+                                    onSave={async ({ address, lat, lng, travelRadius }) => {
+                                        setProfile(prev => ({ ...prev, addresse: address, lat, lng, travelRadius }));
+                                        toast.success('Zone de déplacement mise à jour !');
+                                    }}
+                                />
                             </CardContent>
                         </Card>
                     )}

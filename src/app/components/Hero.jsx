@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Icon } from '@iconify/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mockSearch } from '@/lib/mockApi';
+import LocationSearchInput from './location/LocationSearchInput';
 
 // Typing animation words
 const typingWords = ['Coiffure', 'Maquillage', 'Massage', 'Manucure', 'Soins Visage'];
@@ -20,6 +21,8 @@ const Hero = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const heroRef = useRef(null);
+
+  const [clientLocation, setClientLocation] = useState(null);
 
   // Parallax scroll effect
   useEffect(() => {
@@ -67,28 +70,28 @@ const Hero = () => {
   }, [displayText, isDeleting, currentWordIndex]);
 
   const handleSearch = async () => {
-    if (!searchTerm || !locationTerm) {
-      setErrorMessage('Veuillez remplir les deux champs.');
+    if (!searchTerm) {
+      setErrorMessage("Veuillez saisir un service.");
       return;
     }
-
-    setLoading(true);
-    setErrorMessage('');
-
-    try {
-      const result = await mockSearch(searchTerm, locationTerm);
-
-      if (result.data && result.data.length > 0) {
-        console.log('Search results:', result.data);
-      } else {
-        setErrorMessage('Aucun service correspondant à votre recherche.');
-      }
-    } catch (error) {
-      console.error('Search error:', error);
-      setErrorMessage('Une erreur s\'est produite. Veuillez réessayer.');
-    } finally {
-      setLoading(false);
+    if (!locationTerm && !clientLocation) {
+      setErrorMessage("Veuillez saisir une ville ou quartier.");
+      return;
     }
+    setLoading(true);
+    setErrorMessage("");
+    // Pass clientLocation coords if available
+    const result = await mockSearch(searchTerm, locationTerm, clientLocation);
+    setLoading(false);
+    // navigate to browse with params
+    const params = new URLSearchParams({ q: searchTerm });
+    if (clientLocation) {
+      params.set("lat", clientLocation.lat);
+      params.set("lng", clientLocation.lng);
+    } else if (locationTerm) {
+      params.set("location", locationTerm);
+    }
+    window.location.href = `/browse?${params}`;
   };
 
   const trustBadges = [
@@ -230,17 +233,17 @@ const Hero = () => {
 
                   {/* Location input */}
                   <div className={`relative flex-1 transition-all duration-300 ${isLocationFocused ? 'scale-[1.01]' : ''}`}>
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                      <Icon icon="solar:map-point-bold-duotone" className="w-5 h-5 text-[#C6934F]" />
-                    </div>
-                    <input
-                      type="text"
-                      value={locationTerm}
-                      onChange={(e) => setLocationTerm(e.target.value)}
+                    <LocationSearchInput
                       placeholder="Ville ou quartier"
-                      className="w-full pl-12 pr-4 py-4 rounded-xl bg-white/80 border border-transparent focus:border-[#C6934F]/50 focus:bg-white focus:ring-2 focus:ring-[#C6934F]/20 transition-all duration-300 text-gray-800 placeholder-gray-400 outline-none"
-                      onFocus={() => setIsLocationFocused(true)}
-                      onBlur={() => setIsLocationFocused(false)}
+                      onLocationSelect={(loc) => {
+                        setClientLocation(loc);
+                        if (loc) setLocationTerm(loc.label);
+                      }}
+                      showGpsButton
+                      inputClassName="w-full py-4 rounded-xl bg-white/80 border border-transparent
+                               focus:border-[#C6934F]/50 focus:bg-white focus:ring-2 focus:ring-[#C6934F]/20
+                               transition-all duration-300 text-gray-800 placeholder-gray-400 outline-none"
+                      className="w-full"
                     />
                   </div>
 
