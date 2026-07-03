@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mockProfessionals, mockCategories, moroccanCities } from '@/lib/mockData';
-import RadiusSetup from '@/components/location/RadiusSetup';
+import RadiusSetup from '@/app/components/location/RadiusSetup';
 
 // Stat Card Component
 const StatCard = ({ value, label, icon, iconBg, iconColor }) => (
