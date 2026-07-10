@@ -33,110 +33,137 @@ export const mockClients = [
     }
 ];
 
-// ============== PROFESSIONALS ==============
+// ============================================================
+// src/lib/mockData.js — LOCATION ADDITIONS
+// ============================================================
+// Add these fields to each professional in mockProfessionals:
+//
+//   lat:          33.5838,    ← decimal degrees
+//   lng:          -7.6356,    ← decimal degrees
+//   travelRadius: 15,         ← km
+//
+// IMPORTANT: When the real Rails API is ready, these fields
+// will come from the backend. Keep the shape identical so
+// the frontend code never needs to change.
+// ============================================================
+
+// ── REPLACE your existing mockProfessionals array with this one ──
+
 export const mockProfessionals = [
     {
-        id: 'pro-001',
-        full_name: 'Fatima El Amrani',
-        email: 'pro@tzeyni.ma',
-        password: 'password123',
-        phone: '+212 666 789 012',
-        city: 'Casablanca',
-        addresse: 'Quartier Maarif, Casablanca',
-        gender: 'Femme',
-        role: 'professional',
-        avatar: '/assets/image/professional.png',
+        id: "pro-001",
+        full_name: "Fatima El Amrani",
+        email: "pro@tzeyni.ma",
+        password: "password123",
+        phone: "+212 666 789 012",
+        city: "Casablanca",
+        addresse: "Quartier Maarif, Casablanca",
+        gender: "Femme",
+        role: "professional",
+        avatar: "/assets/image/professional.png",
         isVerified: true,
-        specialties: ['Coiffure', 'Coloration', 'Extensions'],
-        experience: '10 ans d\'expérience',
+        specialties: ["Coiffure", "Coloration", "Extensions"],
+        experience: "10 ans d'expérience",
         rating: 4.9,
         reviews: 127,
-        availability: 'Disponible Aujourd\'hui',
-        location: 'Centre de Casablanca',
-        distance: '2.3 km',
+        availability: "Disponible Aujourd'hui",
+        location: "Centre de Casablanca",
+        distance: "2.3 km",       // legacy — can be removed once real geo is active
         awards: 3,
-        bio: 'Coiffeuse professionnelle passionnée avec 10 ans d\'expérience dans les salons haut de gamme. Je me spécialise dans les coupes modernes, les colorations vibrantes et le coiffage élégant pour toutes les occasions.',
-        priceRange: '150 - 500 MAD',
+        bio: "Coiffeuse professionnelle passionnée avec 10 ans d'expérience dans les salons haut de gamme.",
+        priceRange: "150 - 500 MAD",
         minPrice: 75,
         servicesAtHome: true,
-        travelRadius: 15,
+        // ── LOCATION FIELDS (NEW) ──────────────────────────────
+        lat: 33.5838,     // Maarif, Casablanca
+        lng: -7.6356,
+        travelRadius: 15,          // km
+        // ──────────────────────────────────────────────────────
         portfolio: [
-            '/assets/image/coiffure.png',
-            '/assets/image/coloration.png',
-            '/assets/image/soin-cheveux.png',
-            '/assets/image/coiffure.png'
+            "/assets/image/coiffure.png",
+            "/assets/image/coloration.png",
+            "/assets/image/soin-cheveux.png",
+            "/assets/image/coiffure.png",
         ],
-        availableSlots: ['9:00', '11:00', '14:00', '16:00', '18:00'],
-        createdAt: '2023-06-10T09:00:00Z'
+        availableSlots: ["9:00", "11:00", "14:00", "16:00", "18:00"],
+        createdAt: "2023-06-10T09:00:00Z",
     },
     {
-        id: 'pro-002',
-        full_name: 'Marie Dubois',
-        email: 'marie@tzeyni.ma',
-        password: 'password123',
-        phone: '+212 667 890 123',
-        city: 'Casablanca',
-        addresse: 'Anfa, Casablanca',
-        gender: 'Femme',
-        role: 'professional',
-        avatar: '/assets/image/professional2.png',
+        id: "pro-002",
+        full_name: "Marie Dubois",
+        email: "marie@tzeyni.ma",
+        password: "password123",
+        phone: "+212 667 890 123",
+        city: "Casablanca",
+        addresse: "Anfa, Casablanca",
+        gender: "Femme",
+        role: "professional",
+        avatar: "/assets/image/professional2.png",
         isVerified: true,
-        specialties: ['Maquillage', 'Soins de la peau', 'Mariage'],
-        experience: '8 ans d\'expérience',
+        specialties: ["Maquillage", "Soins de la peau", "Mariage"],
+        experience: "8 ans d'expérience",
         rating: 4.8,
         reviews: 98,
-        availability: 'Prochaine disponibilité : Demain',
-        location: 'Ouest de Casablanca',
-        distance: '1.8 km',
+        availability: "Prochaine disponibilité : Demain",
+        location: "Ouest de Casablanca",
+        distance: "1.8 km",
         awards: 2,
-        bio: 'Maquilleuse artistique spécialisée dans les mariages et événements. J\'utilise des produits haut de gamme pour créer des looks qui subliment votre beauté naturelle.',
-        priceRange: '200 - 800 MAD',
+        bio: "Maquilleuse artistique spécialisée dans les mariages et événements.",
+        priceRange: "200 - 800 MAD",
         minPrice: 100,
         servicesAtHome: true,
+        // ── LOCATION FIELDS (NEW) ──────────────────────────────
+        lat: 33.5991,     // Anfa, Casablanca
+        lng: -7.6534,
         travelRadius: 20,
+        // ──────────────────────────────────────────────────────
         portfolio: [
-            '/assets/image/maquillage.png',
-            '/assets/image/soin-visage.png',
-            '/assets/image/maquillage.png',
-            '/assets/image/soin-visage.png'
+            "/assets/image/maquillage.png",
+            "/assets/image/soin-visage.png",
+            "/assets/image/maquillage.png",
+            "/assets/image/soin-visage.png",
         ],
-        availableSlots: ['10:00', '12:00', '15:00', '17:00'],
-        createdAt: '2023-08-15T11:00:00Z'
+        availableSlots: ["10:00", "12:00", "15:00", "17:00"],
+        createdAt: "2023-08-15T11:00:00Z",
     },
     {
-        id: 'pro-003',
-        full_name: 'Carla Bennis',
-        email: 'carla@tzeyni.ma',
-        password: 'password123',
-        phone: '+212 668 901 234',
-        city: 'Marrakech',
-        addresse: 'Guéliz, Marrakech',
-        gender: 'Femme',
-        role: 'professional',
-        avatar: '/assets/image/professional1.png',
+        id: "pro-003",
+        full_name: "Carla Bennis",
+        email: "carla@tzeyni.ma",
+        password: "password123",
+        phone: "+212 668 901 234",
+        city: "Marrakech",
+        addresse: "Guéliz, Marrakech",
+        gender: "Femme",
+        role: "professional",
+        avatar: "/assets/image/professional1.png",
         isVerified: true,
-        specialties: ['Massage', 'Spa', 'Aromathérapie'],
-        experience: '5 ans d\'expérience',
+        specialties: ["Massage", "Spa", "Aromathérapie"],
+        experience: "5 ans d'expérience",
         rating: 4.7,
         reviews: 156,
-        availability: 'Disponible Aujourd\'hui',
-        location: 'Marrakech Centre',
-        distance: '3.1 km',
+        availability: "Disponible Aujourd'hui",
+        location: "Marrakech Centre",
+        distance: "3.1 km",
         awards: 4,
-        bio: 'Spécialiste en bien-être et relaxation, formée aux techniques orientales. Je propose des massages personnalisés pour libérer les tensions et vous offrir un moment de détente absolue.',
-        priceRange: '250 - 600 MAD',
+        bio: "Spécialiste en bien-être et relaxation, formée aux techniques orientales.",
+        priceRange: "250 - 600 MAD",
         minPrice: 80,
         servicesAtHome: true,
+        // ── LOCATION FIELDS (NEW) ──────────────────────────────
+        lat: 31.6295,     // Guéliz, Marrakech
+        lng: -8.0097,
         travelRadius: 10,
+        // ──────────────────────────────────────────────────────
         portfolio: [
-            '/assets/image/massage.png',
-            '/assets/image/soin-corps.png',
-            '/assets/image/massage.png',
-            '/assets/image/soin-corps.png'
+            "/assets/image/massage.png",
+            "/assets/image/soin-corps.png",
+            "/assets/image/massage.png",
+            "/assets/image/soin-corps.png",
         ],
-        availableSlots: ['9:00', '11:00', '14:00', '16:00', '18:00'],
-        createdAt: '2024-01-05T08:00:00Z'
-    }
+        availableSlots: ["9:00", "11:00", "14:00", "16:00", "18:00"],
+        createdAt: "2024-01-05T08:00:00Z",
+    },
 ];
 
 // ============== PROFESSIONAL SERVICES (links professionals to their offered services) ==============
